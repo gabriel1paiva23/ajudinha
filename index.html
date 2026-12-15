@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faculdade Livre</title>
+<meta name="claude:search" content="Catálogo de cursos de nível superior com materiais de estudo gratuitos. A pessoa busca um curso, filtra por área, vê as disciplinas e abre aulas e plataformas abertas. Visual de catálogo universitário.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f7;--card:#fff;--ink:#102a38;--mute:#4d6572;--line:#cbd8de;--hi:#ffd23f;--link:#0b5f8a;--topo:#102a38;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d27;--card:#142a37;--ink:#e8f1f4;--mute:#9db4bf;--line:#2b4756;--link:#7fd0f5;--topo:#081218}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1d27;--card:#142a37;--ink:#e8f1f4;--mute:#9db4bf;--line:#2b4756;--link:#7fd0f5;--topo:#081218}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif;overflow-wrap:break-word}
+.wrap{max-width:1180px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--topo);color:#fff;padding:36px 0 40px}
+h1{font-size:clamp(2.8rem,11vw,6rem);line-height:.92;margin:0 0 16px;letter-spacing:-.02em}
+header p{color:#c5d6de;max-width:54ch;margin:0 0 24px;font-size:1.1rem}
+input{width:100%;max-width:640px;padding:16px 18px;font:inherit;font-size:1.1rem;border:3px solid var(--hi);border-radius:10px;background:#fff;color:#102a38}
+h2{margin:48px 0 14px;font-size:clamp(1.5rem,4vw,2rem);line-height:1.15}
+h4{margin:16px 0 4px}
+a{color:var(--link)}
+p,small{color:var(--mute)}
+.catalogo{padding-top:8px}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;flex:none}
+button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#102a38;font-weight:700}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#total{margin:4px 0 12px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));grid-auto-flow:row dense;gap:10px;align-items:start}
+#lista>details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px;min-width:0}
+#lista>details[open]{grid-column:1/-1;border-color:var(--hi);border-top-width:5px}
+summary{cursor:pointer;list-style:none;position:relative;padding:14px 32px 14px 0;font-weight:700;font-size:1.1rem;line-height:1.3;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.5rem;font-weight:400}
+details[open]>summary::after{content:"−"}
+summary span{display:block;font-weight:400;font-size:.85rem;color:var(--mute);margin-top:2px}
+ol{padding-left:1.6em}
+ol>li{margin:8px 0}
+ol a{display:inline-block;padding:4px 0}
+.links{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0 18px}
+.links a{border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:700}
+.aula{border:1px solid var(--line);border-radius:8px;padding:0 14px}
+.aula[open]{padding-bottom:12px}
+.aula details{margin:4px 0 8px}
+.aula p{color:var(--ink);max-width:70ch;margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;border-left:4px solid var(--hi);padding-left:12px;max-width:70ch}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;list-style:none;padding:0}
+.plat li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--mute)}
+.plat a{display:block;font-weight:700;font-size:1.05rem}
+.diploma{border-left:5px solid var(--hi);padding-left:16px;margin:48px 0;max-width:75ch}
+.diploma h2{margin-top:0}
+@media(min-width:900px){
+ header{padding:64px 0}
+}
+@media(max-width:480px){
+ ol{padding-left:1.3em}
+ #lista>details{padding:0 12px}
+ .aula{padding:0 10px}
+}
+[hidden]{display:none!important}
+#menu{position:fixed;top:0;bottom:0;left:0;z-index:20;width:min(280px,85vw);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+body.aberto #menu{transform:none;visibility:visible}
+#fundo{position:fixed;inset:0;z-index:15;background:#0008;border:0;border-radius:0;display:none}
+body.aberto #fundo{display:block}
+#menu button,#menu a{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:10px 12px;margin:2px 0;min-height:44px;text-decoration:none;color:var(--ink);background:none;font-weight:400}
+#menu button[aria-pressed=true]{background:var(--hi);color:#102a38;font-weight:700}
+#menu strong{display:block;margin:18px 12px 4px;color:var(--mute);font-size:.9rem}
+#abrir{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10;display:block;margin:8px 0 0 12px;background:var(--hi);color:#102a38;border:0;font-weight:700}
+#areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+#areas button{border-radius:10px;text-align:left;padding:18px;font-weight:700;font-size:1.15rem;border-left:6px solid var(--hi)}
+#areas small{display:block;font-weight:400;font-size:.9rem}
+.catalogo{display:block;padding-top:24px}
+#titulo{margin-top:0}
+h2{scroll-margin-top:70px}
+@media(min-width:900px){
+ #fundo{display:none!important}
+ #abrir{display:none}
+ body.oculto #abrir{display:block}
+ body.oculto{padding-left:0}
+ body.oculto #menu{transform:translateX(-100%);visibility:hidden}
+ #menu{transform:none;visibility:visible;width:260px}
+ body{padding-left:260px}
+}
+</style>
+</head>
+<body>
+<nav id="menu" aria-label="Menu">
+<button id="ocultar" type="button">✕ Ocultar menu</button>
+<button id="inicio" type="button">Início</button>
+<strong>Áreas</strong>
+<div id="filtros"></div>
+<strong>Mais</strong>
+<a href="#onde">Onde estudar de graça</a>
+<a href="#diploma">Diploma de graça</a>
+</nav>
+<button id="fundo" type="button" aria-label="Fechar menu"></button>
+<button id="abrir" type="button" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+<header>
+<div class="wrap">
+<h1>Faculdade<br>Livre</h1>
+<p>Estude o conteúdo de um curso superior de graça. Escolha o curso, siga as disciplinas na ordem sugerida e abra as aulas.</p>
+<input id="busca" type="search" placeholder="Buscar curso ou disciplina" aria-label="Buscar curso ou disciplina">
+</div>
+</header>
+<main class="wrap">
+<div class="catalogo">
+<h2 id="titulo"></h2>
+<div id="areas"></div>
+<div>
+<p id="total" aria-live="polite"></p>
+<div id="lista"></div>
+</div>
+</div>
+<h2 id="onde">Onde estudar de graça</h2>
+<ul class="plat" id="plat"></ul>
+<div class="diploma" id="diploma">
+<h2>Quer diploma de graça?</h2>
+<p>Os materiais deste site não dão diploma de faculdade. Para se formar sem mensalidade, procure as universidades públicas e os institutos federais (pelo vestibular, Enem ou Sisu), a Univesp (São Paulo) e o consórcio Cederj (Rio de Janeiro). Profissões como Medicina, Direito ou Engenharia exigem curso reconhecido.</p>
+</div>
+</main>
+<script>
+const AREAS={
+"Tecnologia":`Ciência da Computação;computer science;Algoritmos,Programação,Estruturas de dados,Arquitetura de computadores,Sistemas operacionais,Banco de dados,Redes
+Engenharia de Software;software engineering;Programação,Requisitos,Arquitetura de software,Testes,Gestão de projetos
+Sistemas de Informação;information systems;Programação,Banco de dados,Análise de sistemas,Administração
+Ciência de Dados e IA;machine learning;Álgebra linear,Estatística,Python,Aprendizado de máquina,Redes neurais
+Segurança da Informação;cybersecurity;Redes,Linux,Criptografia,Segurança de aplicações,LGPD`,
+"Engenharias":`Engenharia Civil;civil engineering;Cálculo,Física,Resistência dos materiais,Estruturas,Geotecnia,Hidráulica
+Engenharia Elétrica;electrical engineering;Cálculo,Circuitos,Eletromagnetismo,Eletrônica,Sistemas de potência
+Engenharia Mecânica;mechanical engineering;Cálculo,Estática,Termodinâmica,Mecânica dos fluidos,Elementos de máquinas
+Engenharia de Produção;industrial engineering;Cálculo,Estatística,Pesquisa operacional,Qualidade,Logística
+Engenharia Química;chemical engineering;Química geral,Balanços de massa,Termodinâmica,Reatores
+Engenharia Ambiental;environmental engineering;Ecologia,Hidrologia,Saneamento,Gestão de resíduos
+Engenharia Aeroespacial;aerospace engineering;Cálculo,Aerodinâmica,Propulsão,Estruturas`,
+"Exatas e Terra":`Matemática;mathematics;Pré-cálculo,Cálculo,Álgebra linear,Análise real,Probabilidade
+Física;physics;Mecânica,Eletromagnetismo,Ondas,Física quântica
+Química;chemistry;Química geral,Química orgânica,Físico-química,Química analítica
+Estatística;statistics;Probabilidade,Inferência,Regressão,Amostragem
+Geologia;geology;Mineralogia,Petrologia,Geologia estrutural
+Geografia;geography;Cartografia,Geografia física,Geografia humana,Geoprocessamento
+Astronomia;astronomy;Mecânica celeste,Astrofísica,Cosmologia`,
+"Saúde e Biológicas":`Medicina;medicine;Anatomia,Fisiologia,Bioquímica,Farmacologia,Patologia,Clínica médica
+Enfermagem;nursing;Anatomia,Fisiologia,Semiologia,Saúde coletiva
+Odontologia;dentistry;Anatomia,Histologia,Dentística,Periodontia
+Farmácia;pharmacy;Química orgânica,Bioquímica,Farmacologia,Toxicologia
+Nutrição;nutrition;Bioquímica,Fisiologia,Dietética,Saúde pública
+Fisioterapia;physical therapy;Anatomia,Cinesiologia,Fisiologia do exercício
+Biologia;biology;Biologia celular,Genética,Ecologia,Evolução
+Medicina Veterinária;veterinary medicine;Anatomia animal,Fisiologia,Parasitologia,Clínica
+Educação Física;kinesiology;Anatomia,Fisiologia do exercício,Biomecânica,Pedagogia do esporte`,
+"Humanas e Sociais":`Direito;law;Teoria do direito,Constitucional,Civil,Penal,Trabalho,Processo civil
+Psicologia;psychology;Introdução à psicologia,Desenvolvimento,Neurociência,Psicopatologia
+Pedagogia;education;Didática,Psicologia da educação,Alfabetização,Gestão escolar
+História;history;Antiga,Medieval,Moderna,Contemporânea,História do Brasil
+Filosofia;philosophy;Lógica,Ética,Epistemologia,Filosofia política
+Sociologia;sociology;Teoria sociológica,Antropologia,Métodos de pesquisa
+Relações Internacionais;international relations;Teoria das RI,Direito internacional,Geopolítica
+Serviço Social;social work;Política social,Ética,Seguridade social`,
+"Negócios":`Administração;management;Gestão,Marketing,Finanças,Recursos humanos,Estratégia
+Economia;economics;Microeconomia,Macroeconomia,Econometria,Economia brasileira
+Ciências Contábeis;accounting;Contabilidade básica,Custos,Auditoria,Tributária
+Marketing;marketing;Comportamento do consumidor,Marketing digital,Pesquisa de mercado
+Logística;supply chain management;Estoques,Transportes,Cadeia de suprimentos`,
+"Linguagens, Artes e Comunicação":`Letras;linguistics;Linguística,Gramática,Literatura,Redação
+Jornalismo;journalism;Teorias da comunicação,Reportagem,Ética,Mídias digitais
+Publicidade;advertising;Redação publicitária,Criação,Planejamento
+Arquitetura e Urbanismo;architecture;Desenho,História da arquitetura,Projeto,Urbanismo,Conforto ambiental
+Design;design;Desenho,Teoria da cor,Tipografia,Experiência do usuário
+Música;music;Teoria musical,Harmonia,Percepção,História da música
+Cinema;film studies;Roteiro,Fotografia,Edição,Direção`,
+"Agrárias":`Agronomia;agriculture;Solos,Botânica,Fitotecnia,Irrigação
+Zootecnia;animal science;Nutrição animal,Genética,Produção animal
+Engenharia Florestal;forestry;Dendrologia,Silvicultura,Manejo florestal`};
+const PLAT=[["USP e-Aulas","https://eaulas.usp.br","aulas em vídeo da USP"],["Univesp","https://univesp.br","universidade pública a distância"],["Lúmina (UFRGS)","https://lumina.ufrgs.br","cursos abertos"],["IFRS","https://moodle.ifrs.edu.br","cursos livres a distância"],["Escola Virtual Gov","https://www.escolavirtual.gov.br","gestão e setor público"],["Fundação Bradesco","https://www.ev.org.br","cursos profissionais"],["Campus Virtual Fiocruz","https://campusvirtual.fiocruz.br","saúde"],["SciELO Livros","https://books.scielo.org","livros acadêmicos"],["Khan Academy","https://pt.khanacademy.org","matemática e ciências"],["freeCodeCamp","https://www.freecodecamp.org/portuguese","programação"],["MIT OpenCourseWare","https://ocw.mit.edu","materiais do MIT, em inglês"],["CS50 (Harvard)","https://cs50.harvard.edu","computação, em inglês"],["Open Yale Courses","https://oyc.yale.edu","humanas e ciências, em inglês"],["OpenStax","https://openstax.org","livros didáticos, em inglês"]];
+// disciplina: [o que estudar, explicação, fórmulas, exemplo resolvido, exercício, resposta]
+const AULAS={
+'Cálculo':['Funções, limites, derivadas, máximos e mínimos, integrais, equações diferenciais.','O limite diz para onde uma função vai quando x se aproxima de um valor. A derivada mede a taxa de variação (a inclinação da curva). A integral soma pequenas partes, como a área sob a curva, e é a operação inversa da derivada.','Derivada de xⁿ = n·xⁿ⁻¹\nDerivada de sen x = cos x\nRegra do produto: (u·v)′ = u′v + uv′\nRegra da cadeia: f(g(x))′ = f′(g(x))·g′(x)\n∫xⁿ dx = xⁿ⁺¹/(n+1) + C, com n ≠ −1','Onde f(x) = x³ − 3x tem máximo e mínimo? f′(x) = 3x² − 3 = 0, então x = ±1. Há máximo em x = −1 (f = 2) e mínimo em x = 1 (f = −2).','Calcule a integral de 3x² de 0 até 2.','x³ avaliado de 0 a 2 = 8.'],
+'Física':['Cinemática, leis de Newton, equilíbrio, trabalho e energia, ondas, calor, eletricidade.','A cinemática descreve o movimento. As leis de Newton ligam força e aceleração. Um corpo em equilíbrio, como uma ponte parada, tem soma das forças e dos momentos igual a zero.','v = v₀ + a·t\ns = s₀ + v₀·t + a·t²/2\nF = m·a\nEquilíbrio: ΣF = 0 e ΣM = 0\nEnergia cinética = m·v²/2\nEnergia potencial = m·g·h','Um carro vai de 0 a 20 m/s em 5 s. a = 20/5 = 4 m/s². Distância = 4·5²/2 = 50 m.','Uma viga de 4 m apoiada nas pontas recebe 10 kN no meio. Quanto vale cada reação?','5 kN em cada apoio, pela simetria.'],
+'Resistência dos materiais':['Tensão, deformação, lei de Hooke, flexão, cisalhamento, torção, flambagem.','Estuda como peças resistem a esforços. Tensão é a força dividida pela área, e deformação é a variação relativa do tamanho. No regime elástico as duas são proporcionais.','Tensão: σ = N/A\nDeformação: ε = ΔL/L\nHooke: σ = E·ε\nFlexão: σ = M·y/I\nSeção retangular: I = b·h³/12','Barra de 400 mm² puxada por 20 kN: σ = 20000/400 = 50 MPa.','Qual o momento de inércia de uma seção de 10 cm de base e 30 cm de altura?','10·30³/12 = 22500 cm⁴.'],
+'Estruturas':['Tipos de apoio, reações, diagramas de esforços, vigas, pilares, treliças, concreto armado e aço.','A análise estrutural descobre as forças internas causadas pelas cargas. Primeiro se calculam as reações nos apoios, depois o esforço cortante e o momento fletor ao longo da peça.','Viga biapoiada com carga distribuída q:\nReações = q·L/2\nMomento máximo = q·L²/8\nBalanço com carga P na ponta: M = P·L','q = 12 kN/m e L = 4 m: cada reação vale 24 kN e o momento máximo é 24 kN·m.','Um balanço de 2 m tem 5 kN na ponta. Qual o momento no engaste?','5·2 = 10 kN·m.'],
+'Geotecnia':['Origem e classificação dos solos, índices físicos, tensões no solo, adensamento, resistência, fundações, taludes.','O solo é feito de grãos, água e ar. A resistência e os recalques dependem da tensão efetiva, a parte da tensão que passa de grão para grão.','Umidade: w = massa de água / massa seca\nÍndice de vazios: e = Vv/Vs\nPorosidade: n = e/(1+e)\nTensão efetiva: σ′ = σ − u','A 5 m de profundidade, solo de 18 kN/m³ e água a partir de 2 m: σ = 90 kPa, u = 3·10 = 30 kPa, σ′ = 60 kPa.','Uma amostra pesa 120 g úmida e 100 g seca. Qual a umidade?','20/100 = 20%.'],
+'Hidráulica':['Hidrostática, vazão, Bernoulli, perda de carga, tubulações, bombas, canais.','Estuda a água parada e em movimento. A pressão cresce com a profundidade, e em um tubo a vazão se conserva: onde a seção diminui, a velocidade aumenta.','Pressão: p = ρ·g·h\nVazão: Q = A·V\nBernoulli (ideal): p/(ρg) + V²/(2g) + z = constante\nPerda de carga: hf = f·(L/D)·V²/(2g)','Tubo de 0,2 m de diâmetro com água a 1,5 m/s: A = 0,0314 m², então Q ≈ 0,047 m³/s.','Qual a pressão da água a 10 m de profundidade?','1000·9,81·10 = 98,1 kPa, além da pressão atmosférica.']};
+Object.assign(AULAS,{
+'Algoritmos':[`Lógica, condições, repetição, busca, ordenação, recursão, complexidade.`,`Um algoritmo é uma sequência finita de passos que resolve um problema. A complexidade mede como o trabalho cresce quando a entrada aumenta.`,`Busca linear: O(n)\nBusca binária (lista ordenada): O(log n)\nBubble sort: O(n²)\nMerge sort: O(n log n)`,`Achar 7 em [1,3,5,7,9]: o meio é 5, então procure à direita e encontre o 7.`,`Quantas comparações, no máximo, a busca binária faz em 1024 itens?`,`11 comparações.`],
+'Programação':[`Variáveis, tipos, condições, laços, funções, listas, objetos, testes.`,`Programar é descrever um algoritmo numa linguagem. Comece pequeno, rode, leia o erro e corrija.`,`Python:\nif x > 0: ...\nfor item in lista: ...\ndef nome(parametro): return valor`,`Somar de 1 a 5:\ntotal = 0\nfor n in range(1, 6): total += n\nResultado: 15.`,`Como testar se n é par?`,`n % 2 == 0`],
+'Estruturas de dados':[`Vetores, listas ligadas, pilhas, filas, tabelas hash, árvores, grafos.`,`Cada estrutura organiza dados de um jeito e facilita certas operações. Pilha: o último a entrar sai primeiro. Fila: o primeiro a entrar sai primeiro.`,`Vetor, acesso por índice: O(1)\nTabela hash, busca média: O(1)\nÁrvore de busca equilibrada: O(log n)`,`O botão desfazer usa uma pilha: desfaz a última ação primeiro.`,`Empilhe 1, 2, 3 e desempilhe uma vez. O que sai?`,`Sai o 3.`],
+'Arquitetura de computadores':[`Sistema binário, portas lógicas, processador, memória, instruções, entrada e saída.`,`O processador repete o ciclo de buscar, decodificar e executar instruções. A memória cache guarda perto dele os dados usados com frequência.`,`1 byte = 8 bits\nn bits representam 2ⁿ valores\nPortas básicas: E, OU, NÃO`,`1011 em binário = 8 + 2 + 1 = 11.`,`Quantos valores cabem em 8 bits?`,`256.`],
+'Sistemas operacionais':[`Processos, threads, escalonamento, memória virtual, arquivos, concorrência.`,`O sistema operacional divide processador, memória e dispositivos entre os programas e protege um do outro.`,`Impasse (deadlock) exige: exclusão mútua, posse e espera, não preempção e espera circular.`,`Com um só núcleo, vários programas parecem rodar juntos porque o sistema alterna entre eles muito rápido.`,`O que é um processo?`,`Um programa em execução, com sua memória e seu estado.`],
+'Banco de dados':[`Modelo relacional, chaves, SQL, normalização, índices, transações.`,`Os dados ficam em tabelas ligadas por chaves. A chave primária identifica cada linha.`,`SELECT colunas FROM tabela WHERE condição;\nINSERT, UPDATE, DELETE\nTransações: atomicidade, consistência, isolamento, durabilidade`,`SELECT nome FROM alunos WHERE nota >= 7;`,`Que comando conta as linhas da tabela alunos?`,`SELECT COUNT(*) FROM alunos;`],
+'Redes':[`Camadas, endereços IP, sub-redes, TCP, UDP, DNS, HTTP, segurança.`,`A comunicação é dividida em camadas. O IP leva pacotes até o destino, o TCP garante entrega em ordem e o DNS traduz nomes em endereços.`,`Camadas TCP/IP: enlace, internet, transporte, aplicação\nHosts em uma rede IPv4 /n comum: 2^(32−n) − 2`,`Uma rede /24 tem 256 − 2 = 254 hosts.`,`Quantos hosts tem uma rede /26?`,`62.`],
+'Anatomia':[`Planos e posições, ossos, articulações, músculos, coração, pulmões, digestão, sistema nervoso.`,`Anatomia estuda a forma e a localização das estruturas do corpo, partindo da posição anatômica: em pé, palmas para a frente.`,`Plano sagital: direita e esquerda\nPlano frontal: frente e trás\nPlano transversal: cima e baixo\nAdulto: cerca de 206 ossos`,`O coração tem dois átrios, que recebem sangue, e dois ventrículos, que o bombeiam.`,`Qual osso forma a coxa?`,`O fêmur.`],
+'Fisiologia':[`Célula, homeostase, nervos, músculos, coração, respiração, rins, hormônios.`,`Fisiologia explica como o corpo funciona e mantém o equilíbrio interno (homeostase).`,`Débito cardíaco = frequência cardíaca × volume sistólico`,`70 batimentos por minuto × 70 mL = 4,9 L por minuto.`,`Qual o débito com 150 batimentos e 100 mL?`,`15 L por minuto.`],
+'Bioquímica':[`Água e pH, proteínas, enzimas, carboidratos, lipídios, DNA, metabolismo.`,`Estuda as moléculas da vida e as reações que liberam e armazenam energia. Enzimas aceleram reações sem serem consumidas.`,`Glicose: C₆H₁₂O₆\nGlicólise: saldo de 2 ATP por glicose\npH = −log[H⁺]`,`Se [H⁺] = 10⁻⁷ mol/L, o pH é 7.`,`Do que as proteínas são feitas?`,`De aminoácidos.`],
+'Química geral':[`Átomo, tabela periódica, ligações, mol, soluções, gases, equilíbrio, ácidos e bases.`,`A química estuda a matéria e suas transformações. O mol conta partículas: 6,02 × 10²³.`,`n = massa / massa molar\nC = n / V\nPV = nRT`,`36 g de água (18 g/mol) são 2 mol.`,`58,5 g de NaCl (58,5 g/mol) em 2 L: qual a concentração?`,`0,5 mol/L.`],
+'Álgebra linear':[`Sistemas lineares, matrizes, determinantes, vetores, transformações, autovalores.`,`Trata de vetores e das transformações lineares, representadas por matrizes.`,`det [a b; c d] = ad − bc\nAutovalor: A·v = λ·v`,`x + y = 5 e x − y = 1: somando, 2x = 6, então x = 3 e y = 2.`,`Qual o determinante de [2 1; 3 4]?`,`8 − 3 = 5.`],
+'Estatística':[`Tipos de dados, gráficos, média, mediana, dispersão, amostragem, testes.`,`A estatística resume dados e permite tirar conclusões sobre um grupo a partir de uma amostra.`,`Média = soma / n\nVariância populacional = Σ(x − média)² / n\nDesvio padrão = raiz da variância`,`Para 2, 4, 9: média 5 e mediana 4.`,`Média e moda de 3, 7, 7, 11?`,`Média 7 e moda 7.`],
+'Probabilidade':[`Espaço amostral, eventos, contagem, condicional, Bayes, distribuições.`,`Mede a chance de um evento, de 0 (impossível) a 1 (certo).`,`P(A) = casos favoráveis / possíveis (casos igualmente prováveis)\nP(A ou B) = P(A) + P(B) − P(A e B)\nP(A|B) = P(A e B) / P(B)`,`Soma 7 em dois dados: 6 casos em 36 = 1/6.`,`Chance de ao menos uma cara em duas moedas?`,`3/4.`],
+'Termodinâmica':[`Temperatura, calor, trabalho, primeira e segunda leis, entropia, ciclos.`,`Estuda as trocas de energia. A primeira lei diz que a energia se conserva; a segunda, que o calor vai espontaneamente do quente para o frio.`,`ΔU = Q − W\nRendimento máximo = 1 − Tfria/Tquente (em kelvin)`,`Um gás recebe 500 J e realiza 200 J de trabalho: ΔU = 300 J.`,`Rendimento máximo entre 600 K e 300 K?`,`50%.`]
+});
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const el=(t,txt)=>{const e=document.createElement(t);if(txt)e.textContent=txt;return e};
+const link=(txt,url)=>{const a=el('a',txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const $=id=>document.getElementById(id);
+const cursos=Object.entries(AREAS).flatMap(([area,t])=>t.split('\n').map(l=>{const[nome,en,d]=l.split(';');return{area,nome,en,d:d.split(','),chave:norm(nome+' '+d)}}));
+let filtro='';
+function abrirMenu(sim){document.body.classList.toggle('aberto',sim);$('abrir').setAttribute('aria-expanded',sim)}
+function escolher(a){filtro=a;$('busca').value='';abrirMenu(false);mostrar();$('titulo').scrollIntoView()}
+for(const a of['Todas',...Object.keys(AREAS)]){const b=el('button',a==='Todas'?'Todos os cursos':a);b.type='button';b.dataset.area=a;b.addEventListener('click',()=>escolher(a));$('filtros').append(b)}
+for(const a of Object.keys(AREAS)){const b=el('button',a),n=cursos.filter(c=>c.area===a).length;b.type='button';b.append(el('small',n+' cursos'));b.addEventListener('click',()=>escolher(a));$('areas').append(b)}
+$('inicio').addEventListener('click',()=>{filtro='';$('busca').value='';abrirMenu(false);mostrar();scrollTo(0,0)});
+$('abrir').addEventListener('click',()=>{document.body.classList.remove('oculto');abrirMenu(true)});
+$('ocultar').addEventListener('click',()=>{document.body.classList.add('oculto');abrirMenu(false)});
+$('fundo').addEventListener('click',()=>abrirMenu(false));
+for(const x of document.querySelectorAll('#menu a'))x.addEventListener('click',()=>abrirMenu(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')abrirMenu(false)});
+function mostrar(){
+ const q=norm($('busca').value.trim());
+ const casa=!filtro&&!q;
+ $('areas').hidden=!casa;$('total').hidden=casa;
+ $('titulo').textContent=casa?'Escolha uma área':q&&(!filtro||filtro==='Todas')?'Resultado da busca':filtro==='Todas'?'Todos os cursos':filtro;
+ for(const x of $('filtros').children)x.setAttribute('aria-pressed',x.dataset.area===filtro);
+ const r=casa?[]:cursos.filter(c=>(!filtro||filtro==='Todas'||c.area===filtro)&&c.chave.includes(q));
+ $('total').textContent=r.length?r.length+(r.length>1?' cursos':' curso'):'Nenhum curso encontrado. Tente outra palavra ou escolha "Todos os cursos".';
+ $('lista').replaceChildren(...r.map(c=>{
+  const d=el('details'),s=el('summary',c.nome),ol=el('ol'),l=el('div');l.className='links';
+  s.append(el('span',c.area));
+  for(const m of c.d){const li=el('li'),ver=link('Buscar aulas em vídeo',yt(m+' '+c.nome+' aula universidade')),a=AULAS[m];
+   if(!a){li.append(m+': ',ver);ol.append(li);continue}
+   const x=el('details');x.className='aula';x.append(el('summary',m));
+   if(a){const r=el('details');r.append(el('summary','Ver resposta'),el('p',a[5]));
+    x.append(el('h4','O que estudar'),el('p',a[0]),el('h4','Entenda'),el('p',a[1]),el('h4','Fórmulas'),el('pre',a[2]),el('h4','Exemplo resolvido'),el('p',a[3]),el('h4','Pratique'),el('p',a[4]),r)}
+   x.append(ver);
+   li.append(x);ol.append(li)}
+  l.append(link('Curso em vídeo (YouTube)',yt('curso completo '+c.nome+' universidade')),link('Materiais do MIT (inglês)','https://ocw.mit.edu/search/?q='+encodeURIComponent(c.en)));
+  d.append(s,el('small','Disciplinas principais. Onde houver um quadro, clique para estudar na página.'),ol,l);return d}));
+}
+$('busca').addEventListener('input',mostrar);
+for(const[n,u,t]of PLAT){const li=el('li');li.append(link(n,u),t);$('plat').append(li)}
+mostrar();
+</script>
+</body>
+</html>
